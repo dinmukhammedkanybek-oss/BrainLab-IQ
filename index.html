@@ -408,9 +408,26 @@
                     </div>
                 </button>
 
-                <!-- Subject 5: Custom Student/Teacher Questions -->
+                <!-- Subject 5: ENT / NIS Exam Prep -->
+                <button type="button" data-subject="ent"
+                    class="subject-card-btn notebook-card rounded-3xl p-5 text-left hover:-translate-y-1 transition-all cursor-pointer flex flex-col justify-between gap-4 border-b-8 border-b-indigo-600">
+                    <div class="flex items-start justify-between">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-800 font-black text-2xl flex items-center justify-center">
+                            🎓
+                        </div>
+                        <span id="grade-badge-ent" class="px-2.5 py-1 rounded-xl bg-indigo-100 text-indigo-900 text-xs font-black">
+                            Баға: —
+                        </span>
+                    </div>
+                    <div>
+                        <h3 id="subj-ent-title" class="text-lg font-black text-slate-900">ҰБТ / НИШ Дайындық</h3>
+                        <p id="subj-ent-desc" class="text-xs font-bold text-slate-500 mt-1">Математикалық сауаттылық, ықтималдық, жылдамдық және емтихан есептері</p>
+                    </div>
+                </button>
+
+                <!-- Subject 6: Custom Student/Teacher Questions -->
                 <button type="button" data-subject="custom"
-                    class="subject-card-btn notebook-card rounded-3xl p-5 text-left hover:-translate-y-1 transition-all cursor-pointer flex flex-col justify-between gap-4 border-b-8 border-b-rose-500 sm:col-span-2 lg:col-span-2">
+                    class="subject-card-btn notebook-card rounded-3xl p-5 text-left hover:-translate-y-1 transition-all cursor-pointer flex flex-col justify-between gap-4 border-b-8 border-b-rose-500">
                     <div class="flex items-start justify-between">
                         <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-800 font-black text-2xl flex items-center justify-center">
                             📝
@@ -440,7 +457,7 @@
 
                 <div class="flex items-center gap-3">
                     <span id="quiz-subject-pill" class="px-3 py-1 rounded-xl bg-[#1b4332] text-amber-300 text-xs font-black">Математика</span>
-                    <span id="quiz-progress-text" class="text-xs sm:text-sm font-black text-slate-800">1 / 8</span>
+                    <span id="quiz-progress-text" class="text-xs sm:text-sm font-black text-slate-800">1 / 20</span>
                 </div>
 
                 <div class="flex items-center gap-2">
@@ -451,6 +468,18 @@
                         ⭐ <span id="quiz-session-score">0</span>
                     </div>
                 </div>
+            </div>
+
+            <!-- Lifelines / Helper Bonuses Bar (50/50 & +10s Time) -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <button id="lifeline-5050-btn" type="button"
+                    class="px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-black text-xs shadow-md cursor-pointer transition-all flex items-center gap-1.5">
+                    ⚡ <span id="lifeline-5050-label">50/50 (2 қатені өшіру)</span> <span class="px-2 py-0.5 rounded-lg bg-black/25 text-amber-300">-15 ⭐</span>
+                </button>
+                <button id="lifeline-time-btn" type="button"
+                    class="px-4 py-2 rounded-2xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-black text-xs shadow-md cursor-pointer transition-all flex items-center gap-1.5">
+                    ⏳ <span id="lifeline-time-label">+10с Уақыт қосу</span> <span class="px-2 py-0.5 rounded-lg bg-black/25 text-amber-300">-10 ⭐</span>
+                </button>
             </div>
 
             <!-- Chalkboard Question Area -->
@@ -687,6 +716,7 @@
                     logic: [],
                     geometry: [],
                     memory: [],
+                    ent: [],
                     custom: []
                 }
             };
@@ -706,6 +736,8 @@
             let timeLeft = 20;
             let questionLocked = false;
             let memoryFlashTimeout = null;
+            let used5050Current = false;
+            let usedTimeCurrent = false;
 
             // Duel 1v1 State
             let duelQuestions = [];
@@ -721,6 +753,7 @@
                         logic: 'Логика және IQ',
                         geometry: 'Геометрия (SVG)',
                         memory: 'Есте сақтау',
+                        ent: 'ҰБТ / НИШ Дайындық',
                         custom: 'Өз есептерім'
                     },
                     introBadge: 'МЕКТЕП ОЛИМПИАДА ЖӘНЕ IQ ПЛАТФОРМАСЫ',
@@ -761,8 +794,15 @@
                     subjGeomDesc: 'Бұрыштар, периметр, аудан және сызба фигуралар',
                     subjMemTitle: 'Есте сақтау',
                     subjMemDesc: 'Сандар мен символдар тізбегін есте сақтап қайталау',
+                    subjEntTitle: 'ҰБТ / НИШ Дайындық',
+                    subjEntDesc: 'Математикалық сауаттылық, ықтималдық, жылдамдық және емтихан есептері',
                     subjCustomTitle: 'Менің өз есептерім (Мұғалім / Оқушы базасы)',
                     subjCustomDesc: 'Өзіңіз қосқан сұрақтар мен есептер бойынша жеке тест тапсыру',
+                    lifeline5050: '50/50 (2 қатені өшіру)',
+                    lifelineTime: '+10с Уақыт қосу',
+                    toastNotEnoughPts: (need) => `⭐ Ұпай жеткіліксіз! Кемінде ${need} ⭐ қажет`,
+                    toastUsed5050: '⚡ 50/50 қолданылды! Екі қате жауап өшірілді',
+                    toastUsedTime: '⏳ Таймерге +10 секунд қосылды!',
                     tasksSuffix: 'есеп',
                     back: 'Мәзірге',
                     memWatch: 'Сандар тізбегін мұқият есте сақтаңыз!',
@@ -815,6 +855,7 @@
                         logic: 'Логика и IQ',
                         geometry: 'Геометрия (SVG)',
                         memory: 'Память',
+                        ent: 'Подготовка к ЕНТ / НИШ',
                         custom: 'Мои задачи'
                     },
                     introBadge: 'ШКОЛЬНАЯ ОЛИМПИАДНАЯ И IQ ПЛАТФОРМА',
@@ -855,8 +896,15 @@
                     subjGeomDesc: 'Углы, периметр, площадь и геометрические чертежи',
                     subjMemTitle: 'Память',
                     subjMemDesc: 'Запоминание и повторение последовательности чисел',
+                    subjEntTitle: 'Подготовка к ЕНТ / НИШ',
+                    subjEntDesc: 'Математическая грамотность, вероятность, скорость и экзаменационные задачи',
                     subjCustomTitle: 'Мои задачи (База учителя / ученика)',
                     subjCustomDesc: 'Пройдите личный тест по добавленным вами вопросам и задачам',
+                    lifeline5050: '50/50 (убрать 2 неверных)',
+                    lifelineTime: '+10с Добавить время',
+                    toastNotEnoughPts: (need) => `⭐ Недостаточно очков! Нужно минимум ${need} ⭐`,
+                    toastUsed5050: '⚡ Использовано 50/50! Два неверных ответа убраны',
+                    toastUsedTime: '⏳ К таймеру добавлено +10 секунд!',
                     tasksSuffix: 'задач',
                     back: 'В меню',
                     memWatch: 'Внимательно запомните последовательность чисел!',
@@ -909,6 +957,7 @@
                         logic: 'Logic & IQ',
                         geometry: 'Geometry (SVG)',
                         memory: 'Memory',
+                        ent: 'ENT / NIS Exam Prep',
                         custom: 'My Custom Tasks'
                     },
                     introBadge: 'SCHOOL OLYMPIAD & IQ PLATFORM',
@@ -949,8 +998,15 @@
                     subjGeomDesc: 'Angles, perimeter, area, and geometric diagrams',
                     subjMemTitle: 'Memory',
                     subjMemDesc: 'Memorize and recall number sequences quickly',
+                    subjEntTitle: 'ENT / NIS Exam Prep',
+                    subjEntDesc: 'Mathematical literacy, probability, speed, and exam test problems',
                     subjCustomTitle: 'My Custom Tasks (Teacher / Student Bank)',
                     subjCustomDesc: 'Take a personalized quiz using your own added questions',
+                    lifeline5050: '50/50 (Remove 2 wrong)',
+                    lifelineTime: '+10s Extra Time',
+                    toastNotEnoughPts: (need) => `⭐ Not enough points! You need at least ${need} ⭐`,
+                    toastUsed5050: '⚡ 50/50 used! Two wrong options removed',
+                    toastUsedTime: '⏳ +10 seconds added to the timer!',
                     tasksSuffix: 'tasks',
                     back: 'Menu',
                     memWatch: 'Memorize this number sequence carefully!',
@@ -1052,7 +1108,7 @@
                         if (parsed && typeof parsed === 'object') {
                             profile = Object.assign(profile, parsed);
                             profile.grades = Object.assign(
-                                { math: [], logic: [], geometry: [], memory: [], custom: [] },
+                                { math: [], logic: [], geometry: [], memory: [], ent: [], custom: [] },
                                 parsed.grades || {}
                             );
                         }
@@ -1373,6 +1429,58 @@
                     }));
                 }
 
+                if (subject === 'ent') {
+                    const entByLang = {
+                        kz: [
+                            { q: 'Пойыз 75 км/сағ жылдамдықпен 4 сағат жүрді. Пойыз неше километр жол жүрді?', answer: '300 км', wrongs: ['280 км', '320 км', '250 км'], hint: 'S = v × t = 75 × 4 = 300 км' },
+                            { q: 'Қорапта 3 қызыл және 7 көк шар бар. Кездейсоқ алынған шардың қызыл болу ықтималдығы қандай?', answer: '0.3', wrongs: ['0.7', '0.5', '0.25'], hint: '3 / (3 + 7) = 3 / 10 = 0.3' },
+                            { q: 'Тауардың бағасы 4000 тг болды. Ол 20%-ға арзандағаннан кейін қанша тұрады?', answer: '3200 тг', wrongs: ['3800 тг', '3000 тг', '3600 тг'], hint: '4000 × 0.8 = 3200 тг' },
+                            { q: 'Бес санның арифметикалық ортасы 18-ге тең. Осы бес санның қосындысын табыңыз:', answer: '90', wrongs: ['72', '85', '95'], hint: '18 × 5 = 90' },
+                            { q: 'Егер a ⊕ b = 2a + b² болса, онда 4 ⊕ 3 өрнегінің мәнін табыңыз:', answer: '17', wrongs: ['14', '25', '19'], hint: '2 × 4 + 3² = 8 + 9 = 17' },
+                            { q: '3 жұмысшы қабырғаны 8 күнде бояйды. Осы қабырғаны 6 жұмысшы неше күнде бояйды?', answer: '4 күнде', wrongs: ['16 күнде', '6 күнде', '5 күнде'], hint: 'Кері пропорция: (3 × 8) / 6 = 4 күн' },
+                            { q: 'Екі таңбалы сандардың ішінде 15-ке бөлінетін неше сан бар?', answer: '6', wrongs: ['5', '7', '8'], hint: '15, 30, 45, 60, 75, 90 — барлығы 6 сан' },
+                            { q: 'Сандар қатарының медианасын табыңыз: 12, 7, 19, 15, 9', answer: '12', wrongs: ['19', '15', '9'], hint: 'Өсу ретімен: 7, 9, [12], 15, 19' },
+                            { q: 'Сыныпта 25 оқушы бар, оның 60%-ы қыздар. Сыныпта неше ұл бар?', answer: '10', wrongs: ['15', '12', '8'], hint: 'Ұлдар 40%: 25 × 0.4 = 10' },
+                            { q: 'Ойын сүйегін (кубик) бір рет лақтырғанда жұп сан түсу ықтималдығы қандай?', answer: '1/2', wrongs: ['1/3', '1/6', '2/3'], hint: 'Жұп сандар (2, 4, 6) — 3 жағдай: 3/6 = 1/2' }
+                        ],
+                        ru: [
+                            { q: 'Поезд ехал 4 часа со скоростью 75 км/ч. Какое расстояние прошёл поезд?', answer: '300 км', wrongs: ['280 км', '320 км', '250 км'], hint: 'S = v × t = 75 × 4 = 300 км' },
+                            { q: 'В коробке 3 красных и 7 синих шаров. Какова вероятность вытащить красный шар?', answer: '0.3', wrongs: ['0.7', '0.5', '0.25'], hint: '3 / (3 + 7) = 3 / 10 = 0.3' },
+                            { q: 'Товар стоил 4000 тг. Сколько он стоит после скидки 20%?', answer: '3200 тг', wrongs: ['3800 тг', '3000 тг', '3600 тг'], hint: '4000 × 0.8 = 3200 тг' },
+                            { q: 'Среднее арифметическое пяти чисел равно 18. Найдите сумму этих пяти чисел:', answer: '90', wrongs: ['72', '85', '95'], hint: '18 × 5 = 90' },
+                            { q: 'Если операция a ⊕ b = 2a + b², найдите значение 4 ⊕ 3:', answer: '17', wrongs: ['14', '25', '19'], hint: '2 × 4 + 3² = 8 + 9 = 17' },
+                            { q: '3 рабочих красят стену за 8 дней. За сколько дней эту же стену покрасят 6 рабочих?', answer: '4 дня', wrongs: ['16 дней', '6 дней', '5 дней'], hint: 'Обратная пропорция: (3 × 8) / 6 = 4 дня' },
+                            { q: 'Сколько двузначных чисел делится на 15 без остатка?', answer: '6', wrongs: ['5', '7', '8'], hint: '15, 30, 45, 60, 75, 90 — всего 6 чисел' },
+                            { q: 'Найдите медиану ряда чисел: 12, 7, 19, 15, 9', answer: '12', wrongs: ['19', '15', '9'], hint: 'По возрастанию: 7, 9, [12], 15, 19' },
+                            { q: 'В классе 25 учеников, из них 60% — девочки. Сколько мальчиков в классе?', answer: '10', wrongs: ['15', '12', '8'], hint: 'Мальчиков 40%: 25 × 0.4 = 10' },
+                            { q: 'При одном броске игрального кубика какова вероятность выпадения чётного числа?', answer: '1/2', wrongs: ['1/3', '1/6', '2/3'], hint: 'Чётные (2, 4, 6) — 3 из 6: 3/6 = 1/2' }
+                        ],
+                        en: [
+                            { q: 'A train traveled for 4 hours at 75 km/h. What distance did it cover?', answer: '300 km', wrongs: ['280 km', '320 km', '250 km'], hint: 'S = v × t = 75 × 4 = 300 km' },
+                            { q: 'A box contains 3 red and 7 blue balls. What is the probability of picking a red ball?', answer: '0.3', wrongs: ['0.7', '0.5', '0.25'], hint: '3 / (3 + 7) = 3 / 10 = 0.3' },
+                            { q: 'An item cost 4000 KZT. What is its price after a 20% discount?', answer: '3200 KZT', wrongs: ['3800 KZT', '3000 KZT', '3600 KZT'], hint: '4000 × 0.8 = 3200 KZT' },
+                            { q: 'The arithmetic mean of 5 numbers is 18. Find the sum of these 5 numbers:', answer: '90', wrongs: ['72', '85', '95'], hint: '18 × 5 = 90' },
+                            { q: 'If operation a ⊕ b = 2a + b², find the value of 4 ⊕ 3:', answer: '17', wrongs: ['14', '25', '19'], hint: '2 × 4 + 3² = 8 + 9 = 17' },
+                            { q: '3 workers paint a wall in 8 days. How many days will 6 workers take?', answer: '4 days', wrongs: ['16 days', '6 days', '5 days'], hint: 'Inverse proportion: (3 × 8) ÷ 6 = 4 days' },
+                            { q: 'How many two-digit numbers are divisible by 15?', answer: '6', wrongs: ['5', '7', '8'], hint: '15, 30, 45, 60, 75, 90 — 6 numbers total' },
+                            { q: 'Find the median of the set: 12, 7, 19, 15, 9', answer: '12', wrongs: ['19', '15', '9'], hint: 'Ordered: 7, 9, [12], 15, 19' },
+                            { q: 'There are 25 students in a class, and 60% are girls. How many boys are there?', answer: '10', wrongs: ['15', '12', '8'], hint: 'Boys are 40%: 25 × 0.4 = 10' },
+                            { q: 'When rolling a standard die once, what is the probability of getting an even number?', answer: '1/2', wrongs: ['1/3', '1/6', '2/3'], hint: 'Even sides (2, 4, 6) = 3/6 = 1/2' }
+                        ]
+                    };
+                    const pool = entByLang[currentLang] || entByLang.kz;
+                    const expanded = [];
+                    for (let i = 0; i < 20; i++) {
+                        expanded.push(pool[i % pool.length]);
+                    }
+                    return shuffleArray(expanded).map((item) => ({
+                        q: item.q,
+                        options: shuffleArray([item.answer, ...item.wrongs]),
+                        answer: item.answer,
+                        hint: item.hint
+                    }));
+                }
+
                 // Memory subject (20 tasks)
                 const tr = t();
                 const len = diff === 'easy' ? 4 : diff === 'medium' ? 5 : 6;
@@ -1482,6 +1590,13 @@
                 clearInterval(timerInterval);
                 clearTimeout(memoryFlashTimeout);
                 questionLocked = false;
+                used5050Current = false;
+                usedTimeCurrent = false;
+
+                const btn50 = document.getElementById('lifeline-5050-btn');
+                const btnTime = document.getElementById('lifeline-time-btn');
+                if (btn50) { btn50.disabled = false; btn50.classList.remove('opacity-40'); }
+                if (btnTime) { btnTime.disabled = false; btnTime.classList.remove('opacity-40'); }
 
                 const current = sessionQuestions[qIndex];
                 if (!current) {
@@ -1861,8 +1976,12 @@
                 setTxt('subj-geom-desc', tr.subjGeomDesc);
                 setTxt('subj-mem-title', tr.subjMemTitle);
                 setTxt('subj-mem-desc', tr.subjMemDesc);
+                setTxt('subj-ent-title', tr.subjEntTitle);
+                setTxt('subj-ent-desc', tr.subjEntDesc);
                 setTxt('subj-custom-title', tr.subjCustomTitle);
                 setTxt('subj-custom-desc', tr.subjCustomDesc);
+                setTxt('lifeline-5050-label', tr.lifeline5050);
+                setTxt('lifeline-time-label', tr.lifelineTime);
 
                 // Quiz, Result, Gradebook & Duel
                 setTxt('btn-back-menu', tr.back);
@@ -1981,10 +2100,56 @@
                     profile.score = 0;
                     profile.iq = 100;
                     profile.streak = 0;
-                    profile.grades = { math: [], logic: [], geometry: [], memory: [], custom: [] };
+                    profile.grades = { math: [], logic: [], geometry: [], memory: [], ent: [], custom: [] };
                     saveProfile();
                     if (drawer) drawer.classList.add('hidden');
                     showToast(t().toastReset);
+                });
+
+                // Lifelines: 50/50 and +10s Time
+                onClick('lifeline-5050-btn', () => {
+                    const tr = t();
+                    if (questionLocked || used5050Current) return;
+                    const current = sessionQuestions[qIndex];
+                    if (!current) return;
+                    if (profile.score < 15) {
+                        showToast(tr.toastNotEnoughPts(15));
+                        return;
+                    }
+                    const btns = Array.from(document.querySelectorAll('#quiz-options-grid button'));
+                    const wrongBtns = btns.filter((b) => b.querySelector('span:last-child').textContent !== String(current.answer));
+                    if (wrongBtns.length < 2) return;
+
+                    used5050Current = true;
+                    profile.score -= 15;
+                    saveProfile();
+
+                    shuffleArray(wrongBtns).slice(0, 2).forEach((wb) => {
+                        wb.disabled = true;
+                        wb.classList.add('opacity-25', 'pointer-events-none', 'line-through');
+                    });
+                    const btn50 = document.getElementById('lifeline-5050-btn');
+                    if (btn50) { btn50.disabled = true; btn50.classList.add('opacity-40'); }
+                    showToast(tr.toastUsed5050);
+                });
+
+                onClick('lifeline-time-btn', () => {
+                    const tr = t();
+                    if (questionLocked || usedTimeCurrent) return;
+                    if (profile.score < 10) {
+                        showToast(tr.toastNotEnoughPts(10));
+                        return;
+                    }
+                    usedTimeCurrent = true;
+                    profile.score -= 10;
+                    timeLeft += 10;
+                    const timerEl = document.getElementById('quiz-timer-val');
+                    if (timerEl) timerEl.textContent = timeLeft;
+                    saveProfile();
+
+                    const btnTime = document.getElementById('lifeline-time-btn');
+                    if (btnTime) { btnTime.disabled = true; btnTime.classList.add('opacity-40'); }
+                    showToast(tr.toastUsedTime);
                 });
 
                 // Custom question modal
